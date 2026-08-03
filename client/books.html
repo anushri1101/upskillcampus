@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Books | BookNest</title>
+
+    <link
+        rel="stylesheet"
+        href="css/style.css"
+    >
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+         NAVBAR
+    ========================== -->
+
+    <header>
+
+        <nav class="navbar">
+
+            <div class="logo">
+                📚 BookNest
+            </div>
+
+
+            <div
+                class="nav-links"
+                id="navbarLinks"
+            >
+
+                <a href="index.html">
+                    Home
+                </a>
+
+                <a href="books.html">
+                    Books
+                </a>
+
+                <a href="cart.html">
+                    Cart 🛒
+                </a>
+
+                <a href="wishlist.html">
+                    ❤️ Wishlist
+                </a>
+
+                <a href="login.html">
+                    Login
+                </a>
+
+            </div>
+
+        </nav>
+
+    </header>
+
+
+
+    <!-- =========================
+         BOOKS PAGE
+    ========================== -->
+
+    <main class="books-page">
+
+        <h1>
+            Explore Our Books
+        </h1>
+
+
+        <p class="page-subtitle">
+            Find your next favorite book.
+        </p>
+
+
+
+        <!-- SEARCH + FILTER -->
+
+        <div class="book-controls">
+
+            <input
+                type="text"
+                id="searchInput"
+                placeholder="Search books..."
+            >
+
+
+            <select id="categoryFilter">
+
+                <option value="all">
+                    All Categories
+                </option>
+
+                <option value="Self Help">
+                    Self Help
+                </option>
+
+                <option value="Fiction">
+                    Fiction
+                </option>
+
+                <option value="Finance">
+                    Finance
+                </option>
+
+                <option value="Fantasy">
+                    Fantasy
+                </option>
+
+            </select>
+
+        </div>
+
+
+
+        <!-- =========================
+             BOOKS
+        ========================== -->
+
+        <div
+            id="booksContainer"
+            class="books-grid"
+        >
+
+            <p>
+                Loading books...
+            </p>
+
+        </div>
+
+    </main>
+
+
+
+    <script>
+
+
+        // =========================
+        // NAVBAR LOGIN SYSTEM
+        // =========================
+
+        const navbarLinks =
+            document.getElementById(
+                "navbarLinks"
+            );
+
+
+        const loggedInUser =
+            JSON.parse(
+                localStorage.getItem(
+                    "loggedInUser"
+                )
+            );
+
+
+        if (loggedInUser) {
+
+            navbarLinks.innerHTML = `
+
+                <a href="index.html">
+                    Home
+                </a>
+
+                <a href="books.html">
+                    Books
+                </a>
+
+                <a href="cart.html">
+                    Cart 🛒
+                </a>
+
+                <a href="wishlist.html">
+                    ❤️ Wishlist
+                </a>
+
+                <a href="orders.html">
+                    📦 My Orders
+                </a>
+
+                <span class="user-name">
+                    👤 ${loggedInUser.name}
+                </span>
+
+                <button
+                    onclick="logout()"
+                    class="logout-button"
+                >
+                    🚪 Logout
+                </button>
+
+            `;
+
+        }
+
+
+
+        // =========================
+        // LOGOUT
+        // =========================
+
+        function logout() {
+
+            localStorage.removeItem(
+                "loggedInUser"
+            );
+
+
+            alert(
+                "You have been logged out!"
+            );
+
+
+            window.location.href =
+                "index.html";
+
+        }
+
+
+
+        // =========================
+        // ELEMENTS
+        // =========================
+
+        const booksContainer =
+            document.getElementById(
+                "booksContainer"
+            );
+
+
+        const searchInput =
+            document.getElementById(
+                "searchInput"
+            );
+
+
+        const categoryFilter =
+            document.getElementById(
+                "categoryFilter"
+            );
+
+
+        let books = [];
+
+
+
+        // =========================
+        // LOAD BOOKS
+        // =========================
+
+        async function loadBooks() {
+
+            try {
+
+                const response =
+                    await fetch(
+                        "http://localhost:5000/books"
+                    );
+
+
+                books =
+                    await response.json();
+
+
+                displayBooks(
+                    books
+                );
+
+
+            } catch (error) {
+
+                console.error(
+                    error
+                );
+
+
+                booksContainer.innerHTML = `
+
+                    <p>
+                        ⚠️ Unable to load books.
+                    </p>
+
+                `;
+
+            }
+
+        }
+
+
+
+        // =========================
+        // GET BOOK RATING
+        // =========================
+
+        function getBookRating(
+            bookId
+        ) {
+
+            const reviews =
+                JSON.parse(
+                    localStorage.getItem(
+                        "bookReviews"
+                    )
+                ) || [];
+
+
+            const bookReviews =
+                reviews.filter(
+                    review =>
+                        Number(
+                            review.bookId
+                        ) ===
+                        Number(
+                            bookId
+                        )
+                );
+
+
+            if (
+                bookReviews.length ===
+                0
+            ) {
+
+                return {
+
+                    average: 0,
+
+                    count: 0
+
+                };
+
+            }
+
+
+            const total =
+                bookReviews.reduce(
+                    (
+                        sum,
+                        review
+                    ) =>
+
+                        sum +
+                        Number(
+                            review.rating
+                        ),
+
+                    0
+                );
+
+
+            const average =
+                total /
+                bookReviews.length;
+
+
+            return {
+
+                average:
+                    average.toFixed(
+                        1
+                    ),
+
+                count:
+                    bookReviews.length
+
+            };
+
+        }
+
+
+
+        // =========================
+        // CREATE STARS
+        // =========================
+
+        function createStars(
+            rating
+        ) {
+
+            let stars = "";
+
+
+            for (
+                let i = 1;
+                i <= 5;
+                i++
+            ) {
+
+                if (
+                    i <=
+                    Math.round(
+                        rating
+                    )
+                ) {
+
+                    stars += "★";
+
+                } else {
+
+                    stars += "☆";
+
+                }
+
+            }
+
+
+            return stars;
+
+        }
+
+
+
+        // =========================
+        // DISPLAY BOOKS
+        // =========================
+
+        function displayBooks(
+            bookList
+        ) {
+
+            booksContainer.innerHTML =
+                "";
+
+
+            if (
+                bookList.length ===
+                0
+            ) {
+
+                booksContainer.innerHTML = `
+
+                    <p>
+                        No books found.
+                    </p>
+
+                `;
+
+                return;
+
+            }
+
+
+
+            // Current wishlist
+
+            const wishlist =
+                JSON.parse(
+                    localStorage.getItem(
+                        "wishlist"
+                    )
+                ) || [];
+
+
+
+            bookList.forEach(
+                book => {
+
+                    const card =
+                        document.createElement(
+                            "div"
+                        );
+
+
+                    card.className =
+                        "book-card";
+
+
+
+                    // Wishlist status
+
+                    const isWishlisted =
+                        wishlist.some(
+                            item =>
+                                item.id ===
+                                book.id
+                        );
+
+
+
+                    // Rating
+
+                    const rating =
+                        getBookRating(
+                            book.id
+                        );
+
+
+                    let ratingHTML;
+
+
+
+                    if (
+                        rating.count ===
+                        0
+                    ) {
+
+                        ratingHTML = `
+
+                            <div
+                                class="book-rating"
+                            >
+
+                                <span
+                                    class="stars"
+                                >
+                                    ☆☆☆☆☆
+                                </span>
+
+                                <span
+                                    class="rating-text"
+                                >
+                                    No reviews yet
+                                </span>
+
+                            </div>
+
+                        `;
+
+                    } else {
+
+                        ratingHTML = `
+
+                            <div
+                                class="book-rating"
+                            >
+
+                                <span
+                                    class="stars"
+                                >
+
+                                    ${createStars(
+                                        rating.average
+                                    )}
+
+                                </span>
+
+
+                                <strong>
+
+                                    ${rating.average}/5
+
+                                </strong>
+
+
+                                <span
+                                    class="rating-text"
+                                >
+
+                                    (${rating.count}
+
+                                    ${
+                                        rating.count === 1
+                                            ? "review"
+                                            : "reviews"
+                                    })
+
+                                </span>
+
+                            </div>
+
+                        `;
+
+                    }
+
+
+
+                    // BOOK CARD
+
+                    card.innerHTML = `
+
+                        <div
+                            class="book-image"
+                        >
+
+                            <img
+                                src="images/${book.image}"
+                                alt="${book.title}"
+                            >
+
+                        </div>
+
+
+                        <button
+                            class="wishlist-button"
+                            onclick="toggleWishlist(${book.id})"
+                        >
+
+                            ${
+                                isWishlisted
+                                    ? "❤️"
+                                    : "♡"
+                            }
+
+                        </button>
+
+
+                        <h2>
+                            ${book.title}
+                        </h2>
+
+
+                        ${ratingHTML}
+
+
+                        <p>
+
+                            <strong>
+                                Author:
+                            </strong>
+
+                            ${book.author}
+
+                        </p>
+
+
+                        <p>
+
+                            <strong>
+                                Category:
+                            </strong>
+
+                            ${book.category}
+
+                        </p>
+
+
+                        <p
+                            class="book-description"
+                        >
+
+                            ${book.description}
+
+                        </p>
+
+
+                        <h3>
+
+                            ₹${book.price}
+
+                        </h3>
+
+
+                        <button
+                            onclick="addToCart(${book.id})"
+                        >
+
+                            🛒 Add to Cart
+
+                        </button>
+
+
+                        <a
+                            href="book-details.html?id=${book.id}"
+                            class="view-details-button"
+                        >
+
+                            View Details
+
+                        </a>
+
+                    `;
+
+
+                    booksContainer.appendChild(
+                        card
+                    );
+
+                }
+            );
+
+        }
+
+
+
+        // =========================
+        // WISHLIST
+        // =========================
+
+        function toggleWishlist(
+            id
+        ) {
+
+            const book =
+                books.find(
+                    book =>
+                        book.id ===
+                        id
+                );
+
+
+            if (!book) {
+
+                return;
+
+            }
+
+
+            let wishlist =
+                JSON.parse(
+                    localStorage.getItem(
+                        "wishlist"
+                    )
+                ) || [];
+
+
+            const existingIndex =
+                wishlist.findIndex(
+                    item =>
+                        item.id ===
+                        id
+                );
+
+
+            if (
+                existingIndex !==
+                -1
+            ) {
+
+                wishlist.splice(
+                    existingIndex,
+                    1
+                );
+
+
+                alert(
+                    `"${book.title}" removed from wishlist ❤️`
+                );
+
+
+            } else {
+
+                wishlist.push(
+                    book
+                );
+
+
+                alert(
+                    `"${book.title}" added to wishlist ❤️`
+                );
+
+            }
+
+
+            localStorage.setItem(
+                "wishlist",
+                JSON.stringify(
+                    wishlist
+                )
+            );
+
+
+            filterBooks();
+
+        }
+
+
+
+        // =========================
+        // SEARCH + FILTER
+        // =========================
+
+        function filterBooks() {
+
+            const search =
+                searchInput.value
+                    .toLowerCase();
+
+
+            const category =
+                categoryFilter.value;
+
+
+            const filtered =
+                books.filter(
+                    book => {
+
+                        const matchesSearch =
+
+                            book.title
+                                .toLowerCase()
+                                .includes(
+                                    search
+                                )
+
+                            ||
+
+                            book.author
+                                .toLowerCase()
+                                .includes(
+                                    search
+                                );
+
+
+                        const matchesCategory =
+
+                            category ===
+                            "all"
+
+                            ||
+
+                            book.category ===
+                            category;
+
+
+                        return (
+                            matchesSearch &&
+                            matchesCategory
+                        );
+
+                    }
+                );
+
+
+            displayBooks(
+                filtered
+            );
+
+        }
+
+
+
+        searchInput.addEventListener(
+            "input",
+            filterBooks
+        );
+
+
+        categoryFilter.addEventListener(
+            "change",
+            filterBooks
+        );
+
+
+
+        // =========================
+        // ADD TO CART
+        // =========================
+
+        function addToCart(
+            id
+        ) {
+
+            const book =
+                books.find(
+                    book =>
+                        book.id ===
+                        id
+                );
+
+
+            if (!book) {
+
+                return;
+
+            }
+
+
+            let cart =
+                JSON.parse(
+                    localStorage.getItem(
+                        "cart"
+                    )
+                ) || [];
+
+
+            cart.push(
+                book
+            );
+
+
+            localStorage.setItem(
+                "cart",
+                JSON.stringify(
+                    cart
+                )
+            );
+
+
+            alert(
+                `"${book.title}" added to cart! 🛒`
+            );
+
+        }
+
+
+
+        // =========================
+        // START
+        // =========================
+
+        loadBooks();
+
+    </script>
+
+
+</body>
+
+</html>

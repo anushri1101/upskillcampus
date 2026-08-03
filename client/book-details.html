@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Book Details | BookNest</title>
+
+    <link
+        rel="stylesheet"
+        href="css/style.css"
+    >
+
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     NAVBAR
+========================= -->
+
+<header class="navbar">
+
+    <div class="logo">
+        📚 BookNest
+    </div>
+
+
+    <nav id="navbarLinks">
+
+        <a href="index.html">
+            Home
+        </a>
+
+        <a href="books.html">
+            Books
+        </a>
+
+        <a href="cart.html">
+            Cart 🛒
+        </a>
+
+        <a href="wishlist.html">
+            ❤️ Wishlist
+        </a>
+
+        <a href="login.html">
+            Login
+        </a>
+
+    </nav>
+
+</header>
+
+
+
+<!-- =========================
+     BOOK DETAILS
+========================= -->
+
+<main class="book-details-page">
+
+    <div
+        id="bookDetails"
+        class="book-details-container"
+    >
+
+        <p>
+            Loading book details...
+        </p>
+
+    </div>
+
+</main>
+
+
+
+<script>
+
+
+// ==================================================
+// NAVBAR LOGIN SYSTEM
+// ==================================================
+
+const navbarLinks =
+    document.getElementById(
+        "navbarLinks"
+    );
+
+
+const loggedInUser =
+    JSON.parse(
+        localStorage.getItem(
+            "loggedInUser"
+        )
+    );
+
+
+if (loggedInUser) {
+
+    navbarLinks.innerHTML = `
+
+        <a href="index.html">
+            Home
+        </a>
+
+        <a href="books.html">
+            Books
+        </a>
+
+        <a href="cart.html">
+            Cart 🛒
+        </a>
+
+        <a href="wishlist.html">
+            ❤️ Wishlist
+        </a>
+
+        <a href="orders.html">
+            📦 My Orders
+        </a>
+
+        <span class="user-name">
+            👤 ${loggedInUser.name}
+        </span>
+
+        <button
+            onclick="logout()"
+            class="logout-button"
+        >
+            🚪 Logout
+        </button>
+
+    `;
+
+}
+
+
+// ==================================================
+// LOGOUT
+// ==================================================
+
+function logout() {
+
+    localStorage.removeItem(
+        "loggedInUser"
+    );
+
+
+    alert(
+        "You have been logged out!"
+    );
+
+
+    window.location.href =
+        "index.html";
+
+}
+
+
+
+// ==================================================
+// GET BOOK ID
+// ==================================================
+
+const urlParams =
+    new URLSearchParams(
+        window.location.search
+    );
+
+
+const bookId =
+    Number(
+        urlParams.get("id")
+    );
+
+
+
+let currentBook = null;
+
+
+
+// ==================================================
+// LOAD BOOK
+// ==================================================
+
+async function loadBookDetails() {
+
+    const container =
+        document.getElementById(
+            "bookDetails"
+        );
+
+
+    if (!bookId) {
+
+        container.innerHTML = `
+
+            <div class="empty-orders">
+
+                <h2>
+                    ⚠️ Book not found
+                </h2>
+
+                <p>
+                    Please select a book
+                    from the Books page.
+                </p>
+
+                <a href="books.html">
+                    Browse Books
+                </a>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `http://localhost:5000/books/${bookId}`
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Book not found"
+            );
+
+        }
+
+
+        const book =
+            await response.json();
+
+
+        currentBook =
+            book;
+
+
+        displayBook(
+            book
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            error
+        );
+
+
+        container.innerHTML = `
+
+            <div class="empty-orders">
+
+                <h2>
+                    ⚠️ Unable to load book
+                </h2>
+
+                <p>
+                    Make sure the server
+                    is running.
+                </p>
+
+                <a href="books.html">
+                    Back to Books
+                </a>
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+
+// ==================================================
+// DISPLAY BOOK
+// ==================================================
+
+function displayBook(
+    book
+) {
+
+    const container =
+        document.getElementById(
+            "bookDetails"
+        );
+
+
+    const imagePath =
+        book.image
+            ? `images/${book.image}`
+            : "";
+
+
+
+    // Check wishlist
+
+    const wishlist =
+        JSON.parse(
+            localStorage.getItem(
+                "wishlist"
+            )
+        ) || [];
+
+
+    const isWishlisted =
+        wishlist.some(
+            item =>
+                item.id ===
+                book.id
+        );
+
+
+
+    container.innerHTML = `
+
+        <!-- BOOK IMAGE -->
+
+        <div class="book-details-image">
+
+            ${
+                imagePath
+
+                    ? `
+
+                        <img
+                            src="${imagePath}"
+                            alt="${book.title}"
+                        >
+
+                      `
+
+                    : `
+
+                        <div class="no-image">
+                            📖
+                        </div>
+
+                      `
+            }
+
+        </div>
+
+
+
+        <!-- BOOK INFORMATION -->
+
+        <div class="book-details-info">
+
+
+            <h1>
+                ${book.title}
+            </h1>
+
+
+            <p>
+
+                <strong>
+                    Author:
+                </strong>
+
+                ${book.author}
+
+            </p>
+
+
+            <p>
+
+                <strong>
+                    Category:
+                </strong>
+
+                ${book.category}
+
+            </p>
+
+
+            <p class="details-description">
+
+                ${book.description}
+
+            </p>
+
+
+            <h2 class="details-price">
+
+                ₹${book.price}
+
+            </h2>
+
+
+
+            <!-- QUANTITY -->
+
+            <div class="details-quantity">
+
+                <strong>
+                    Quantity:
+                </strong>
+
+
+                <button
+                    onclick="decreaseDetailsQuantity()"
+                >
+                    −
+                </button>
+
+
+                <span id="detailsQuantity">
+                    1
+                </span>
+
+
+                <button
+                    onclick="increaseDetailsQuantity()"
+                >
+                    +
+                </button>
+
+            </div>
+
+
+
+            <!-- ADD TO CART -->
+
+            <button
+                class="details-cart-button"
+                onclick="addToCart()"
+            >
+
+                🛒 Add to Cart
+
+            </button>
+
+
+
+            <!-- WISHLIST -->
+
+            <button
+                class="details-wishlist-button"
+                onclick="toggleWishlist()"
+                id="wishlistButton"
+            >
+
+                ${
+                    isWishlisted
+                        ? "❤️ Remove from Wishlist"
+                        : "♡ Add to Wishlist"
+                }
+
+            </button>
+
+
+
+            <!-- BACK -->
+
+            <a
+                href="books.html"
+                class="back-books"
+            >
+
+                ← Back to Books
+
+            </a>
+
+        </div>
+
+    `;
+
+}
+
+
+
+// ==================================================
+// QUANTITY
+// ==================================================
+
+let detailsQuantity = 1;
+
+
+
+function increaseDetailsQuantity() {
+
+    detailsQuantity++;
+
+
+    document.getElementById(
+        "detailsQuantity"
+    ).textContent =
+        detailsQuantity;
+
+}
+
+
+
+function decreaseDetailsQuantity() {
+
+    if (
+        detailsQuantity > 1
+    ) {
+
+        detailsQuantity--;
+
+    }
+
+
+    document.getElementById(
+        "detailsQuantity"
+    ).textContent =
+        detailsQuantity;
+
+}
+
+
+
+// ==================================================
+// ADD TO CART
+// ==================================================
+
+function addToCart() {
+
+    if (!currentBook) {
+
+        alert(
+            "Book information unavailable."
+        );
+
+        return;
+
+    }
+
+
+    let cart =
+        JSON.parse(
+            localStorage.getItem(
+                "cart"
+            )
+        ) || [];
+
+
+
+    // Add selected quantity
+
+    for (
+        let i = 0;
+        i < detailsQuantity;
+        i++
+    ) {
+
+        cart.push(
+            currentBook
+        );
+
+    }
+
+
+    localStorage.setItem(
+        "cart",
+        JSON.stringify(
+            cart
+        )
+    );
+
+
+    alert(
+        `${detailsQuantity} × "${currentBook.title}" added to cart! 🛒`
+    );
+
+}
+
+
+
+// ==================================================
+// WISHLIST
+// ==================================================
+
+function toggleWishlist() {
+
+    if (!currentBook) {
+
+        return;
+
+    }
+
+
+    let wishlist =
+        JSON.parse(
+            localStorage.getItem(
+                "wishlist"
+            )
+        ) || [];
+
+
+    const existingIndex =
+        wishlist.findIndex(
+            item =>
+                item.id ===
+                currentBook.id
+        );
+
+
+
+    const button =
+        document.getElementById(
+            "wishlistButton"
+        );
+
+
+
+    if (
+        existingIndex !== -1
+    ) {
+
+        wishlist.splice(
+            existingIndex,
+            1
+        );
+
+
+        button.textContent =
+            "♡ Add to Wishlist";
+
+
+        alert(
+            `"${currentBook.title}" removed from wishlist.`
+        );
+
+
+    } else {
+
+        wishlist.push(
+            currentBook
+        );
+
+
+        button.textContent =
+            "❤️ Remove from Wishlist";
+
+
+        alert(
+            `"${currentBook.title}" added to wishlist! ❤️`
+        );
+
+    }
+
+
+    localStorage.setItem(
+        "wishlist",
+        JSON.stringify(
+            wishlist
+        )
+    );
+
+}
+
+
+
+// ==================================================
+// START
+// ==================================================
+
+loadBookDetails();
+
+
+</script>
+
+
+</body>
+
+</html>

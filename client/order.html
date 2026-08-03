@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>My Orders | BookNest</title>
+
+    <link
+        rel="stylesheet"
+        href="css/style.css"
+    >
+
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     NAVBAR
+========================= -->
+
+<header class="navbar">
+
+    <div class="logo">
+        📚 BookNest
+    </div>
+
+
+    <nav id="navbarLinks">
+
+        <a href="index.html">
+            Home
+        </a>
+
+        <a href="books.html">
+            Books
+        </a>
+
+        <a href="cart.html">
+            Cart 🛒
+        </a>
+
+        <a href="wishlist.html">
+            ❤️ Wishlist
+        </a>
+
+        <a href="login.html">
+            Login
+        </a>
+
+    </nav>
+
+</header>
+
+
+
+<!-- =========================
+     ORDERS PAGE
+========================= -->
+
+<main class="orders-page">
+
+    <h1>
+        📦 My Orders
+    </h1>
+
+
+    <p class="orders-subtitle">
+        Track your BookNest orders here.
+    </p>
+
+
+    <div id="ordersContainer">
+
+        <p class="loading-orders">
+            Loading your orders...
+        </p>
+
+    </div>
+
+</main>
+
+
+
+<script>
+
+
+// ==================================================
+// NAVBAR LOGIN SYSTEM
+// ==================================================
+
+const navbarLinks =
+    document.getElementById(
+        "navbarLinks"
+    );
+
+
+const loggedInUser =
+    JSON.parse(
+        localStorage.getItem(
+            "loggedInUser"
+        )
+    );
+
+
+if (loggedInUser) {
+
+    navbarLinks.innerHTML = `
+
+        <a href="index.html">
+            Home
+        </a>
+
+        <a href="books.html">
+            Books
+        </a>
+
+        <a href="cart.html">
+            Cart 🛒
+        </a>
+
+        <a href="wishlist.html">
+            ❤️ Wishlist
+        </a>
+
+        <a href="orders.html">
+            📦 My Orders
+        </a>
+
+        <span class="user-name">
+            👤 ${loggedInUser.name}
+        </span>
+
+        <button
+            onclick="logout()"
+            class="logout-button"
+        >
+            🚪 Logout
+        </button>
+
+    `;
+
+}
+
+
+
+// ==================================================
+// LOGOUT
+// ==================================================
+
+function logout() {
+
+    localStorage.removeItem(
+        "loggedInUser"
+    );
+
+
+    alert(
+        "You have been logged out!"
+    );
+
+
+    window.location.href =
+        "index.html";
+
+}
+
+
+
+// ==================================================
+// LOAD ORDERS
+// ==================================================
+
+async function loadOrders() {
+
+    const container =
+        document.getElementById(
+            "ordersContainer"
+        );
+
+
+    // User must be logged in
+
+    if (!loggedInUser) {
+
+        container.innerHTML = `
+
+            <div class="empty-orders">
+
+                <h2>
+                    🔐 Please Login
+                </h2>
+
+                <p>
+                    Login to view your orders.
+                </p>
+
+                <a href="login.html">
+                    Login
+                </a>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `http://localhost:5000/orders/${loggedInUser.id}`
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Unable to load orders"
+            );
+
+        }
+
+
+        const orders =
+            await response.json();
+
+
+        displayOrders(
+            orders
+        );
+
+
+    } catch (error) {
+
+        console.error(
+            "Orders Error:",
+            error
+        );
+
+
+        container.innerHTML = `
+
+            <div class="empty-orders">
+
+                <h2>
+                    ⚠️ Unable to load orders
+                </h2>
+
+                <p>
+                    Make sure the server is running
+                    at http://localhost:5000
+                </p>
+
+                <button
+                    onclick="loadOrders()"
+                >
+                    Try Again
+                </button>
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+
+// ==================================================
+// DISPLAY ORDERS
+// ==================================================
+
+function displayOrders(
+    orders
+) {
+
+    const container =
+        document.getElementById(
+            "ordersContainer"
+        );
+
+
+    container.innerHTML =
+        "";
+
+
+    // No orders
+
+    if (
+        orders.length === 0
+    ) {
+
+        container.innerHTML = `
+
+            <div class="empty-orders">
+
+                <h2>
+                    📚 No Orders Yet
+                </h2>
+
+                <p>
+                    You haven't placed any orders yet.
+                </p>
+
+                <a href="books.html">
+                    Browse Books
+                </a>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+    // Show newest order first
+
+    orders
+        .slice()
+        .reverse()
+        .forEach(
+            order => {
+
+                createOrderCard(
+                    order,
+                    container
+                );
+
+            }
+        );
+
+}
+
+
+
+// ==================================================
+// CREATE ORDER CARD
+// ==================================================
+
+function createOrderCard(
+    order,
+    container
+) {
+
+    const card =
+        document.createElement(
+            "div"
+        );
+
+
+    card.className =
+        "customer-order-card";
+
+
+    const status =
+        order.status ||
+        "Order Placed";
+
+
+    // Status progress
+
+    let progressClass =
+        "step-placed";
+
+
+    if (
+        status === "Processing"
+    ) {
+
+        progressClass =
+            "step-processing";
+
+    }
+
+
+    if (
+        status === "Shipped"
+    ) {
+
+        progressClass =
+            "step-shipped";
+
+    }
+
+
+    if (
+        status === "Delivered"
+    ) {
+
+        progressClass =
+            "step-delivered";
+
+    }
+
+
+    // Cancelled
+
+    if (
+        status === "Cancelled"
+    ) {
+
+        progressClass =
+            "step-cancelled";
+
+    }
+
+
+
+    // Books HTML
+
+    let booksHTML =
+        "";
+
+
+    if (
+        order.items &&
+        Array.isArray(order.items)
+    ) {
+
+        order.items.forEach(
+            item => {
+
+                booksHTML += `
+
+                    <div class="customer-order-item">
+
+                        <div class="customer-order-book-image">
+
+                            ${
+                                item.image
+
+                                ? `
+
+                                    <img
+                                        src="images/${item.image}"
+                                        alt="${item.title}"
+                                    >
+
+                                  `
+
+                                : `
+
+                                    <div class="order-no-image">
+                                        📖
+                                    </div>
+
+                                  `
+                            }
+
+                        </div>
+
+
+                        <div class="customer-order-book-info">
+
+                            <h3>
+                                ${item.title}
+                            </h3>
+
+                            <p>
+                                Quantity:
+                                ${item.quantity || 1}
+                            </p>
+
+                            <p>
+                                ₹${item.price}
+                                each
+                            </p>
+
+                        </div>
+
+
+                        <strong>
+                            ₹${
+                                item.price *
+                                (item.quantity || 1)
+                            }
+                        </strong>
+
+                    </div>
+
+                `;
+
+            }
+        );
+
+    }
+
+
+
+    // Fallback for old order format
+
+    else {
+
+        booksHTML = `
+
+            <div class="customer-order-item">
+
+                <div class="customer-order-book-image">
+
+                    📖
+
+                </div>
+
+
+                <div>
+
+                    <h3>
+                        Order Books
+                    </h3>
+
+                    <p>
+                        Book information available
+                        in your order.
+                    </p>
+
+                </div>
+
+            </div>
+
+        `;
+
+    }
+
+
+
+    card.innerHTML = `
+
+        <!-- ORDER HEADER -->
+
+        <div class="customer-order-header">
+
+            <div>
+
+                <h2>
+                    📦 Order #${order.id}
+                </h2>
+
+                <p>
+
+                    ${
+                        order.orderDate
+                            ? new Date(
+                                order.orderDate
+                              ).toLocaleString()
+                            : "Date unavailable"
+                    }
+
+                </p>
+
+            </div>
+
+
+            <span class="
+                customer-status
+                ${progressClass}
+            ">
+
+                ${status}
+
+            </span>
+
+        </div>
+
+
+
+        <!-- ORDER TRACKING -->
+
+        ${
+            status === "Cancelled"
+
+            ? `
+
+                <div class="cancelled-order">
+
+                    ❌
+
+                    This order has been cancelled.
+
+                </div>
+
+              `
+
+            : `
+
+                <div class="order-tracking">
+
+                    <div class="
+                        tracking-step
+                        ${
+                            [
+                                "Order Placed",
+                                "Processing",
+                                "Shipped",
+                                "Delivered"
+                            ].includes(status)
+                            ? "active"
+                            : ""
+                        }
+                    ">
+
+                        <span>
+                            ✓
+                        </span>
+
+                        <p>
+                            Order Placed
+                        </p>
+
+                    </div>
+
+
+                    <div class="
+                        tracking-line
+                        ${
+                            [
+                                "Processing",
+                                "Shipped",
+                                "Delivered"
+                            ].includes(status)
+                            ? "active"
+                            : ""
+                        }
+                    ">
+                    </div>
+
+
+                    <div class="
+                        tracking-step
+                        ${
+                            [
+                                "Processing",
+                                "Shipped",
+                                "Delivered"
+                            ].includes(status)
+                            ? "active"
+                            : ""
+                        }
+                    ">
+
+                        <span>
+                            ⚙
+                        </span>
+
+                        <p>
+                            Processing
+                        </p>
+
+                    </div>
+
+
+                    <div class="
+                        tracking-line
+                        ${
+                            [
+                                "Shipped",
+                                "Delivered"
+                            ].includes(status)
+                            ? "active"
+                            : ""
+                        }
+                    ">
+                    </div>
+
+
+                    <div class="
+                        tracking-step
+                        ${
+                            [
+                                "Shipped",
+                                "Delivered"
+                            ].includes(status)
+                            ? "active"
+                            : ""
+                        }
+                    ">
+
+                        <span>
+                            🚚
+                        </span>
+
+                        <p>
+                            Shipped
+                        </p>
+
+                    </div>
+
+
+                    <div class="
+                        tracking-line
+                        ${
+                            status ===
+                            "Delivered"
+                            ? "active"
+                            : ""
+                        }
+                    ">
+                    </div>
+
+
+                    <div class="
+                        tracking-step
+                        ${
+                            status ===
+                            "Delivered"
+                            ? "active"
+                            : ""
+                        }
+                    ">
+
+                        <span>
+                            ✓
+                        </span>
+
+                        <p>
+                            Delivered
+                        </p>
+
+                    </div>
+
+                </div>
+
+              `
+        }
+
+
+
+        <!-- BOOKS -->
+
+        <div class="customer-order-books">
+
+            <h3>
+                📚 Books
+            </h3>
+
+
+            ${booksHTML}
+
+        </div>
+
+
+
+        <!-- ORDER INFORMATION -->
+
+        <div class="customer-order-footer">
+
+            <div>
+
+                <p>
+
+                    <strong>
+                        Payment:
+                    </strong>
+
+                    ${
+                        order.paymentMethod ||
+                        "N/A"
+                    }
+
+                </p>
+
+
+                <p>
+
+                    <strong>
+                        Delivery:
+                    </strong>
+
+                    ${
+                        order.address ||
+                        "N/A"
+                    },
+                    ${
+                        order.city ||
+                        ""
+                    },
+                    ${
+                        order.pincode ||
+                        ""
+                    }
+
+                </p>
+
+            </div>
+
+
+            <div class="customer-order-total">
+
+                <span>
+                    Total
+                </span>
+
+                <strong>
+                    ₹${
+                        order.total ||
+                        calculateOrderTotal(
+                            order
+                        )
+                    }
+                </strong>
+
+            </div>
+
+        </div>
+
+    `;
+
+
+    container.appendChild(
+        card
+    );
+
+}
+
+
+
+// ==================================================
+// CALCULATE TOTAL
+// ==================================================
+
+function calculateOrderTotal(
+    order
+) {
+
+    if (
+        !order.items ||
+        !Array.isArray(
+            order.items
+        )
+    ) {
+
+        return 0;
+
+    }
+
+
+    return order.items.reduce(
+        (
+            total,
+            item
+        ) => {
+
+            return total +
+                (
+                    item.price *
+                    (
+                        item.quantity ||
+                        1
+                    )
+                );
+
+        },
+        0
+    );
+
+}
+
+
+
+// ==================================================
+// START
+// ==================================================
+
+loadOrders();
+
+
+</script>
+
+
+</body>
+
+</html>

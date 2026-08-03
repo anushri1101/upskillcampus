@@ -1,0 +1,102 @@
+[
+  {
+    "id": 1,
+    "userId": 1,
+    "customerName": "Anushri",
+    "email": "pawaranu1311@gmail.com",
+    "phone": "9876543210",
+    "address": "123 Main Road",
+    "city": "mumbai",
+    "pincode": "400001",
+    "paymentMethod": "Cash on Delivery",
+    "items": [
+      {
+        "id": 1,
+        "title": "Atomic Habits",
+        "author": "James Clear",
+        "price": 599,
+        "category": "Self Help",
+        "description": "A practical guide to building good habits and breaking bad ones.",
+        "image": "atomic.jpg",
+        "quantity": 1
+      }
+    ],
+    "orderDate": "2026-07-30T22:54:49.183Z",
+    "status": "Order Placed"
+  },
+  {
+    "id": 2,
+    "userId": 1,
+    "customerName": "Anushri",
+    "email": "pawaranu1311@gmail.com",
+    "phone": "1234567890",
+    "address": "123 main road",
+    "city": "mumbai",
+    "pincode": "400001",
+    "paymentMethod": "Cash on Delivery",
+    "items": [
+      {
+        "id": 1,
+        "title": "Atomic Habits",
+        "author": "James Clear",
+        "price": 599,
+        "category": "Self Help",
+        "description": "A practical guide to building good habits and breaking bad ones.",
+        "image": "atomic.jpg",
+        "quantity": 2
+      }
+    ],
+    "orderDate": "2026-07-30T23:01:16.546Z",
+    "status": "Delivered"
+  },
+  {
+    "id": 3,
+    "userId": 1,
+    "customerName": "Anushri",
+    "email": "pawaranu1311@gmail.com",
+    "phone": "1243647672",
+    "address": "eeefff",
+    "city": "karad",
+    "pincode": "415539",
+    "paymentMethod": "UPI",
+    "items": [
+      {
+        "id": 4,
+        "title": "The Psychology of Money",
+        "author": "Morgan Housel",
+        "price": 499,
+        "category": "Finance",
+        "description": "Lessons about money, investing and personal financial behavior.",
+        "image": "psychology-money.jpg",
+        "quantity": 1
+      }
+    ],
+    "orderDate": "2026-08-03T22:06:05.541Z",
+    "status": "Processing"
+  },
+  {
+    "id": 4,
+    "userId": 1,
+    "customerName": "Anushri",
+    "email": "pawaranu1311@gmail.com",
+    "phone": "0987665543",
+    "address": "cvb mnb",
+    "city": "satara",
+    "pincode": "445451",
+    "paymentMethod": "UPI",
+    "items": [
+      {
+        "id": 6,
+        "title": "Harry Potter and the Philosopher's Stone",
+        "author": "J.K. Rowling",
+        "price": 550,
+        "category": "Fantasy",
+        "description": "The magical beginning of Harry Potter's journey at Hogwarts.",
+        "image": "harry-potter.jpg",
+        "quantity": 2
+      }
+    ],
+    "orderDate": "2026-08-03T22:12:54.558Z",
+    "status": "Order Placed"
+  }
+]

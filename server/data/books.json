@@ -1,0 +1,56 @@
+[
+  {
+    "id": 1,
+    "title": "Atomic Habits",
+    "author": "James Clear",
+    "price": 599,
+    "category": "Self Help",
+    "description": "A practical guide to building good habits and breaking bad ones.",
+    "image": "atomic.jpg"
+  },
+  {
+    "id": 2,
+    "title": "The Alchemist",
+    "author": "Paulo Coelho",
+    "price": 399,
+    "category": "Fiction",
+    "description": "A story about following your dreams and discovering your purpose.",
+    "image": "alchemist.jpg"
+  },
+  {
+    "id": 3,
+    "title": "Rich Dad Poor Dad",
+    "author": "Robert Kiyosaki",
+    "price": 450,
+    "category": "Finance",
+    "description": "A book about financial education, money and investing.",
+    "image": "richdad.jpg"
+  },
+  {
+    "id": 4,
+    "title": "The Psychology of Money",
+    "author": "Morgan Housel",
+    "price": 499,
+    "category": "Finance",
+    "description": "Lessons about money, investing and personal financial behavior.",
+    "image": "psychology-money.jpg"
+  },
+  {
+    "id": 5,
+    "title": "Ikigai",
+    "author": "Hector Garcia",
+    "price": 350,
+    "category": "Self Help",
+    "description": "A guide to finding purpose, balance and meaning in everyday life.",
+    "image": "ikigai.jpg"
+  },
+  {
+    "id": 6,
+    "title": "Harry Potter and the Philosopher's Stone",
+    "author": "J.K. Rowling",
+    "price": 550,
+    "category": "Fantasy",
+    "description": "The magical beginning of Harry Potter's journey at Hogwarts.",
+    "image": "harry-potter.jpg"
+  }
+]

@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Admin Dashboard | BookNest</title>
+
+    <link
+        rel="stylesheet"
+        href="css/style.css"
+    >
+
+</head>
+
+<body>
+
+<header class="navbar">
+
+    <div class="logo">
+        📚 BookNest Admin
+    </div>
+
+    <nav>
+
+        <a href="index.html">
+            Store
+        </a>
+
+        <a href="books.html">
+            Books
+        </a>
+
+        <a href="orders.html">
+            My Orders
+        </a>
+
+        <button
+            onclick="adminLogout()"
+            style="
+                margin-left: 15px;
+                padding: 8px 15px;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+            "
+        >
+            Logout
+        </button>
+
+    </nav>
+
+</header>
+
+
+<main class="admin-page">
+
+    <h1>
+        Admin Dashboard 📊
+    </h1>
+
+
+    <!-- Statistics -->
+
+    <div class="admin-stats">
+
+        <div class="stat-card">
+
+            <h2>
+                📚
+            </h2>
+
+            <h3>
+                Total Books
+            </h3>
+
+            <p id="totalBooks">
+                0
+            </p>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <h2>
+                👥
+            </h2>
+
+            <h3>
+                Total Users
+            </h3>
+
+            <p id="totalUsers">
+                0
+            </p>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <h2>
+                📦
+            </h2>
+
+            <h3>
+                Total Orders
+            </h3>
+
+            <p id="totalOrders">
+                0
+            </p>
+
+        </div>
+
+
+        <div class="stat-card">
+
+            <h2>
+                💰
+            </h2>
+
+            <h3>
+                Total Sales
+            </h3>
+
+            <p>
+                ₹<span id="totalSales">0</span>
+            </p>
+
+        </div>
+
+    </div>
+
+<!-- =========================
+     BOOK MANAGEMENT
+========================= -->
+
+<section class="admin-books">
+
+    <h2>
+        📚 Book Management
+    </h2>
+
+    <button
+        onclick="showAddBookForm()"
+    >
+        ➕ Add New Book
+    </button>
+
+
+    <div
+        id="bookFormContainer"
+        style="display: none;"
+    >
+
+        <h3 id="bookFormTitle">
+            Add New Book
+        </h3>
+
+
+        <input
+            type="hidden"
+            id="bookId"
+        >
+
+
+        <input
+            type="text"
+            id="bookTitle"
+            placeholder="Book Title"
+        >
+
+
+        <input
+            type="text"
+            id="bookAuthor"
+            placeholder="Author"
+        >
+
+
+        <input
+            type="number"
+            id="bookPrice"
+            placeholder="Price"
+        >
+
+
+        <input
+            type="text"
+            id="bookCategory"
+            placeholder="Category"
+        >
+
+
+        <textarea
+            id="bookDescription"
+            placeholder="Description"
+        ></textarea>
+
+
+        <input
+            type="text"
+            id="bookImage"
+            placeholder="Image filename"
+        >
+
+
+        <br><br>
+
+
+        <button
+            onclick="saveBook()"
+        >
+            Save Book
+        </button>
+
+
+        <button
+            onclick="cancelBookForm()"
+        >
+            Cancel
+        </button>
+
+    </div>
+
+
+    <div id="adminBooks">
+
+        <p>
+            Loading books...
+        </p>
+
+    </div>
+
+</section>
+
+    <!-- Orders -->
+
+    <section class="admin-orders">
+
+        <h2>
+            Recent Orders
+        </h2>
+
+        <div id="adminOrders">
+
+            <p>
+                Loading orders...
+            </p>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<script>
+
+/* =========================
+   ADMIN LOGIN PROTECTION
+========================= */
+
+if (
+    localStorage.getItem("adminLoggedIn") !== "true"
+) {
+
+    window.location.href =
+        "admin-login.html";
+
+}
+
+
+/* =========================
+   ADMIN LOGOUT
+========================= */
+
+function adminLogout() {
+
+    localStorage.removeItem(
+        "adminLoggedIn"
+    );
+
+    window.location.href =
+        "admin-login.html";
+
+}
+
+
+/* =========================
+   LOAD DASHBOARD
+========================= */
+
+async function loadDashboard() {
+
+    try {
+
+        /* =========================
+           GET BOOKS
+        ========================= */
+
+        const booksResponse =
+            await fetch(
+                "http://localhost:5000/books"
+            );
+
+
+        if (!booksResponse.ok) {
+
+            throw new Error(
+                "Unable to load books"
+            );
+
+        }
+
+
+        const books =
+            await booksResponse.json();
+
+
+        document.getElementById(
+            "totalBooks"
+        ).textContent =
+            books.length;
+
+
+        /* =========================
+           GET USERS
+        ========================= */
+
+        const usersResponse =
+            await fetch(
+                "http://localhost:5000/users"
+            );
+
+
+        if (!usersResponse.ok) {
+
+            throw new Error(
+                "Unable to load users"
+            );
+
+        }
+
+
+        const users =
+            await usersResponse.json();
+
+
+        document.getElementById(
+            "totalUsers"
+        ).textContent =
+            users.length;
+
+
+        /* =========================
+           GET ORDERS
+        ========================= */
+
+        const ordersResponse =
+            await fetch(
+                "http://localhost:5000/orders"
+            );
+
+
+        if (!ordersResponse.ok) {
+
+            throw new Error(
+                "Unable to load orders"
+            );
+
+        }
+
+
+        const orders =
+            await ordersResponse.json();
+
+
+        document.getElementById(
+            "totalOrders"
+        ).textContent =
+            orders.length;
+
+
+        /* =========================
+           CALCULATE TOTAL SALES
+        ========================= */
+
+        let totalSales = 0;
+
+
+        orders.forEach(order => {
+
+            if (!order.items) {
+                return;
+            }
+
+
+            order.items.forEach(item => {
+
+                const quantity =
+                    item.quantity || 1;
+
+
+                const price =
+                    Number(item.price) || 0;
+
+
+                totalSales +=
+                    price * quantity;
+
+            });
+
+        });
+
+
+        document.getElementById(
+            "totalSales"
+        ).textContent =
+            totalSales;
+
+
+        /* =========================
+           DISPLAY ORDERS
+        ========================= */
+
+        const container =
+            document.getElementById(
+                "adminOrders"
+            );
+
+
+        if (orders.length === 0) {
+
+            container.innerHTML = `
+
+                <div class="empty-orders">
+
+                    <h3>
+                        No Orders Yet 📦
+                    </h3>
+
+                    <p>
+                        Customers have not placed
+                        any orders yet.
+                    </p>
+
+                </div>
+
+            `;
+
+            return;
+
+        }
+
+
+        container.innerHTML = "";
+
+
+        /* Show newest orders first */
+
+        orders
+            .slice()
+            .reverse()
+            .forEach(order => {
+
+
+                const card =
+                    document.createElement(
+                        "div"
+                    );
+
+
+                card.className =
+                    "admin-order-card";
+
+
+                /* =========================
+                   ORDER ITEMS
+                ========================= */
+
+                let items = "";
+
+
+                if (
+                    order.items &&
+                    order.items.length > 0
+                ) {
+
+                    order.items.forEach(item => {
+
+                        items += `
+
+                            <p>
+
+                                📖
+                                ${item.title}
+
+                                ×
+
+                                ${item.quantity || 1}
+
+                                —
+                                ₹${item.price}
+
+                            </p>
+
+                        `;
+
+                    });
+
+                } else {
+
+                    items = `
+                        <p>
+                            No items found.
+                        </p>
+                    `;
+
+                }
+
+
+                /* =========================
+                   ORDER CARD
+                ========================= */
+
+                card.innerHTML = `
+
+                    <h3>
+                        📦 Order #${order.id}
+                    </h3>
+
+
+                    <p>
+
+                        <strong>
+                            Customer:
+                        </strong>
+
+                        ${order.customerName || "N/A"}
+
+                    </p>
+
+
+                    <p>
+
+                        <strong>
+                            Email:
+                        </strong>
+
+                        ${order.email || "N/A"}
+
+                    </p>
+
+
+                    <p>
+
+                        <strong>
+                            Phone:
+                        </strong>
+
+                        ${order.phone || "N/A"}
+
+                    </p>
+
+
+                    <p>
+
+                        <strong>
+                            Delivery:
+                        </strong>
+
+                        ${order.address || "N/A"},
+                        ${order.city || ""},
+                        ${order.pincode || ""}
+
+                    </p>
+
+
+                    <hr>
+
+
+                    <p>
+
+                        <strong>
+                            Books:
+                        </strong>
+
+                    </p>
+
+
+                    ${items}
+
+
+                    <hr>
+
+
+                    <p>
+
+                        <strong>
+                            Payment:
+                        </strong>
+
+                        ${order.paymentMethod || "N/A"}
+
+                    </p>
+
+
+                    <!-- ORDER STATUS -->
+
+                    <div class="admin-status">
+
+                        <strong>
+                            Status:
+                        </strong>
+
+                        <select
+                            onchange="updateOrderStatus(${order.id}, this.value)"
+                        >
+
+                            <option
+                                value="Order Placed"
+                                ${order.status === "Order Placed" ? "selected" : ""}
+                            >
+                                Order Placed
+                            </option>
+
+                            <option
+                                value="Processing"
+                                ${order.status === "Processing" ? "selected" : ""}
+                            >
+                                Processing
+                            </option>
+
+                            <option
+                                value="Shipped"
+                                ${order.status === "Shipped" ? "selected" : ""}
+                            >
+                                Shipped
+                            </option>
+
+                            <option
+                                value="Delivered"
+                                ${order.status === "Delivered" ? "selected" : ""}
+                            >
+                                Delivered
+                            </option>
+
+                            <option
+                                value="Cancelled"
+                                ${order.status === "Cancelled" ? "selected" : ""}
+                            >
+                                Cancelled
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <p>
+
+                        <strong>
+                            Order Date:
+                        </strong>
+
+                        ${
+                            order.orderDate
+                                ? new Date(
+                                    order.orderDate
+                                  ).toLocaleString()
+                                : "N/A"
+                        }
+
+                    </p>
+
+                `;
+
+
+                container.appendChild(card);
+
+            });
+
+
+    } catch (error) {
+
+        console.error(
+            "Dashboard Error:",
+            error
+        );
+
+
+        document.getElementById(
+            "adminOrders"
+        ).innerHTML = `
+
+            <div class="empty-orders">
+
+                <h3>
+                    ⚠️ Unable to Load Dashboard
+                </h3>
+
+                <p>
+                    Make sure the server is running
+                    at http://localhost:5000
+                </p>
+
+            </div>
+
+        `;
+
+    }
+
+}
+
+
+/* =========================
+   UPDATE ORDER STATUS
+========================= */
+
+async function updateOrderStatus(
+    orderId,
+    newStatus
+) {
+
+    try {
+
+        const response =
+            await fetch(
+                `http://localhost:5000/admin/orders/${orderId}/status`,
+                {
+                    method: "PUT",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        status: newStatus
+                    })
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            alert(
+                data.message ||
+                "Unable to update order status"
+            );
+
+            return;
+
+        }
+
+
+        alert(
+            "Order status updated successfully! ✅"
+        );
+
+
+        loadDashboard();
+
+
+    } catch (error) {
+
+        console.error(
+            "Status Update Error:",
+            error
+        );
+
+
+        alert(
+            "Unable to connect to server."
+        );
+
+    }
+
+}
+/* =========================
+   BOOK MANAGEMENT
+========================= */
+
+let adminBooks = [];
+
+
+/* =========================
+   LOAD BOOKS
+========================= */
+
+async function loadAdminBooks() {
+
+    try {
+
+        const response = await fetch(
+            "http://localhost:5000/books"
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to load books");
+        }
+
+        adminBooks = await response.json();
+
+        displayAdminBooks();
+
+    } catch (error) {
+
+        console.error(
+            "Book Loading Error:",
+            error
+        );
+
+        document.getElementById(
+            "adminBooks"
+        ).innerHTML = `
+            <p>
+                ⚠️ Unable to load books.
+            </p>
+        `;
+
+    }
+
+}
+
+
+/* =========================
+   DISPLAY BOOKS
+========================= */
+
+function displayAdminBooks() {
+
+    const container =
+        document.getElementById(
+            "adminBooks"
+        );
+
+    container.innerHTML = "";
+
+
+    if (adminBooks.length === 0) {
+
+        container.innerHTML = `
+            <p>
+                No books available.
+            </p>
+        `;
+
+        return;
+
+    }
+
+
+    adminBooks.forEach(book => {
+
+        const card =
+            document.createElement("div");
+
+        card.className =
+            "admin-book-card";
+
+
+        card.innerHTML = `
+
+            <h3>
+                📖 ${book.title}
+            </h3>
+
+            <p>
+                <strong>
+                    Author:
+                </strong>
+
+                ${book.author}
+            </p>
+
+            <p>
+                <strong>
+                    Category:
+                </strong>
+
+                ${book.category}
+            </p>
+
+            <p>
+                <strong>
+                    Price:
+                </strong>
+
+                ₹${book.price}
+            </p>
+
+            <p>
+                ${book.description}
+            </p>
+
+            <button
+                onclick="editBook(${book.id})"
+            >
+                ✏️ Edit
+            </button>
+
+            <button
+                onclick="deleteBook(${book.id})"
+            >
+                🗑️ Delete
+            </button>
+
+        `;
+
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+/* =========================
+   SHOW ADD BOOK FORM
+========================= */
+
+function showAddBookForm() {
+
+    document.getElementById(
+        "bookFormContainer"
+    ).style.display = "block";
+
+
+    document.getElementById(
+        "bookFormTitle"
+    ).textContent =
+        "Add New Book";
+
+
+    document.getElementById(
+        "bookId"
+    ).value = "";
+
+
+    document.getElementById(
+        "bookTitle"
+    ).value = "";
+
+
+    document.getElementById(
+        "bookAuthor"
+    ).value = "";
+
+
+    document.getElementById(
+        "bookPrice"
+    ).value = "";
+
+
+    document.getElementById(
+        "bookCategory"
+    ).value = "";
+
+
+    document.getElementById(
+        "bookDescription"
+    ).value = "";
+
+
+    document.getElementById(
+        "bookImage"
+    ).value = "";
+
+}
+
+
+/* =========================
+   CANCEL FORM
+========================= */
+
+function cancelBookForm() {
+
+    document.getElementById(
+        "bookFormContainer"
+    ).style.display = "none";
+
+}
+
+
+/* =========================
+   EDIT BOOK
+========================= */
+
+function editBook(id) {
+
+    const book =
+        adminBooks.find(
+            book =>
+                Number(book.id) === Number(id)
+        );
+
+
+    if (!book) {
+
+        alert("Book not found.");
+
+        return;
+
+    }
+
+
+    document.getElementById(
+        "bookFormContainer"
+    ).style.display = "block";
+
+
+    document.getElementById(
+        "bookFormTitle"
+    ).textContent =
+        "Edit Book";
+
+
+    document.getElementById(
+        "bookId"
+    ).value =
+        book.id;
+
+
+    document.getElementById(
+        "bookTitle"
+    ).value =
+        book.title;
+
+
+    document.getElementById(
+        "bookAuthor"
+    ).value =
+        book.author;
+
+
+    document.getElementById(
+        "bookPrice"
+    ).value =
+        book.price;
+
+
+    document.getElementById(
+        "bookCategory"
+    ).value =
+        book.category;
+
+
+    document.getElementById(
+        "bookDescription"
+    ).value =
+        book.description;
+
+
+    document.getElementById(
+        "bookImage"
+    ).value =
+        book.image || "";
+
+}
+
+
+/* =========================
+   SAVE BOOK
+========================= */
+
+async function saveBook() {
+
+    const id =
+        document.getElementById(
+            "bookId"
+        ).value;
+
+
+    const title =
+        document.getElementById(
+            "bookTitle"
+        ).value.trim();
+
+
+    const author =
+        document.getElementById(
+            "bookAuthor"
+        ).value.trim();
+
+
+    const price =
+        Number(
+            document.getElementById(
+                "bookPrice"
+            ).value
+        );
+
+
+    const category =
+        document.getElementById(
+            "bookCategory"
+        ).value.trim();
+
+
+    const description =
+        document.getElementById(
+            "bookDescription"
+        ).value.trim();
+
+
+    const image =
+        document.getElementById(
+            "bookImage"
+        ).value.trim();
+
+
+    if (
+        !title ||
+        !author ||
+        !price ||
+        !category ||
+        !description
+    ) {
+
+        alert(
+            "Please fill in all required fields."
+        );
+
+        return;
+
+    }
+
+
+    const bookData = {
+
+        title: title,
+
+        author: author,
+
+        price: price,
+
+        category: category,
+
+        description: description,
+
+        image: image
+
+    };
+
+
+    try {
+
+        let response;
+
+
+        /* EDIT */
+
+        if (id) {
+
+            response =
+                await fetch(
+                    `http://localhost:5000/admin/books/${id}`,
+                    {
+                        method: "PUT",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body:
+                            JSON.stringify(
+                                bookData
+                            )
+                    }
+                );
+
+        }
+
+
+        /* ADD */
+
+        else {
+
+            response =
+                await fetch(
+                    "http://localhost:5000/admin/books",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+
+                        body:
+                            JSON.stringify(
+                                bookData
+                            )
+                    }
+                );
+
+        }
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            alert(
+                data.message ||
+                "Unable to save book."
+            );
+
+            return;
+
+        }
+
+
+        alert(
+            id
+                ? "Book updated successfully! ✅"
+                : "Book added successfully! ✅"
+        );
+
+
+        cancelBookForm();
+
+        await loadAdminBooks();
+
+        await loadDashboard();
+
+
+    } catch (error) {
+
+        console.error(
+            "Save Book Error:",
+            error
+        );
+
+        alert(
+            "Unable to connect to server."
+        );
+
+    }
+
+}
+
+
+/* =========================
+   DELETE BOOK
+========================= */
+
+async function deleteBook(id) {
+
+    const confirmed =
+        confirm(
+            "Are you sure you want to delete this book?"
+        );
+
+
+    if (!confirmed) {
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                `http://localhost:5000/admin/books/${id}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok) {
+
+            alert(
+                data.message ||
+                "Unable to delete book."
+            );
+
+            return;
+
+        }
+
+
+        alert(
+            "Book deleted successfully! 🗑️"
+        );
+
+
+        await loadAdminBooks();
+
+        await loadDashboard();
+
+
+    } catch (error) {
+
+        console.error(
+            "Delete Book Error:",
+            error
+        );
+
+        alert(
+            "Unable to connect to server."
+        );
+
+    }
+
+}
+
+
+/* =========================
+   START
+========================= */
+
+loadAdminBooks();
+
+loadDashboard();
+
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Checkout | BookNest</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <header class="navbar">
+
+        <div class="logo">
+            📚 BookNest
+        </div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="books.html">Books</a>
+            <a href="cart.html">Cart 🛒</a>
+        </nav>
+
+    </header>
+
+
+    <!-- Checkout -->
+    <main class="checkout-page">
+
+        <h1>Checkout</h1>
+
+        <div class="checkout-container">
+
+            <!-- Customer Details -->
+            <section class="checkout-card">
+
+                <h2>Delivery Details</h2>
+
+                <form id="checkoutForm">
+
+                    <label for="name">
+                        Full Name
+                    </label>
+
+                    <input
+                        type="text"
+                        id="name"
+                        required
+                    >
+
+
+                    <label for="email">
+                        Email
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        required
+                    >
+
+
+                    <label for="phone">
+                        Phone Number
+                    </label>
+
+                    <input
+                        type="tel"
+                        id="phone"
+                        placeholder="Enter phone number"
+                        required
+                    >
+
+
+                    <label for="address">
+                        Delivery Address
+                    </label>
+
+                    <textarea
+                        id="address"
+                        rows="4"
+                        placeholder="Enter your full address"
+                        required
+                    ></textarea>
+
+
+                    <label for="city">
+                        City
+                    </label>
+
+                    <input
+                        type="text"
+                        id="city"
+                        required
+                    >
+
+
+                    <label for="pincode">
+                        Pincode
+                    </label>
+
+                    <input
+                        type="text"
+                        id="pincode"
+                        required
+                    >
+
+
+                    <h2>Payment Method</h2>
+
+                    <select id="paymentMethod" required>
+
+                        <option value="">
+                            Select Payment Method
+                        </option>
+
+                        <option value="Cash on Delivery">
+                            Cash on Delivery
+                        </option>
+
+                        <option value="UPI">
+                            UPI
+                        </option>
+
+                    </select>
+
+
+                    <button type="submit">
+                        Place Order
+                    </button>
+
+                </form>
+
+            </section>
+
+
+            <!-- Order Summary -->
+            <section class="checkout-card">
+
+                <h2>Order Summary</h2>
+
+                <div id="orderItems"></div>
+
+                <hr>
+
+                <h2>
+                    Total:
+                    ₹<span id="orderTotal">0</span>
+                </h2>
+
+            </section>
+
+        </div>
+
+    </main>
+
+
+    <script>
+
+        // Check login
+        const loggedInUser =
+            JSON.parse(
+                localStorage.getItem("loggedInUser")
+            );
+
+
+        if (!loggedInUser) {
+
+            alert(
+                "Please login before checkout."
+            );
+
+            window.location.href =
+                "login.html";
+
+        }
+
+
+        // Get cart
+        const cart =
+            JSON.parse(
+                localStorage.getItem("cart")
+            ) || [];
+
+
+        const orderItems =
+            document.getElementById("orderItems");
+
+        const orderTotal =
+            document.getElementById("orderTotal");
+
+
+        // Fill user information
+        document.getElementById("name").value =
+            loggedInUser?.name || "";
+
+        document.getElementById("email").value =
+            loggedInUser?.email || "";
+
+
+        // Show order
+        function displayOrder() {
+
+            orderItems.innerHTML = "";
+
+            let total = 0;
+
+
+            if (cart.length === 0) {
+
+                orderItems.innerHTML =
+                    "<p>Your cart is empty.</p>";
+
+                return;
+
+            }
+
+
+            cart.forEach(book => {
+
+                const quantity =
+                    book.quantity || 1;
+
+                const subtotal =
+                    book.price * quantity;
+
+                total += subtotal;
+
+
+                const item =
+                    document.createElement("div");
+
+                item.innerHTML = `
+
+                    <p>
+                        <strong>
+                            ${book.title}
+                        </strong>
+                    </p>
+
+                    <p>
+                        ₹${book.price}
+                        ×
+                        ${quantity}
+                        =
+                        ₹${subtotal}
+                    </p>
+
+                    <hr>
+
+                `;
+
+                orderItems.appendChild(item);
+
+            });
+
+
+            orderTotal.textContent =
+                total;
+
+        }
+
+
+        // Place order
+        document
+            .getElementById("checkoutForm")
+            .addEventListener(
+                "submit",
+                async function(event) {
+
+                    event.preventDefault();
+
+
+                    if (cart.length === 0) {
+
+                        alert(
+                            "Your cart is empty!"
+                        );
+
+                        return;
+
+                    }
+
+
+                    const order = {
+
+                        userId:
+                            loggedInUser.id,
+
+                        customerName:
+                            document.getElementById(
+                                "name"
+                            ).value,
+
+                        email:
+                            document.getElementById(
+                                "email"
+                            ).value,
+
+                        phone:
+                            document.getElementById(
+                                "phone"
+                            ).value,
+
+                        address:
+                            document.getElementById(
+                                "address"
+                            ).value,
+
+                        city:
+                            document.getElementById(
+                                "city"
+                            ).value,
+
+                        pincode:
+                            document.getElementById(
+                                "pincode"
+                            ).value,
+
+                        paymentMethod:
+                            document.getElementById(
+                                "paymentMethod"
+                            ).value,
+
+                        items: cart
+
+                    };
+
+
+                    try {
+
+                        const response =
+                            await fetch(
+                                "http://localhost:5000/orders",
+                                {
+                                    method: "POST",
+
+                                    headers: {
+                                        "Content-Type":
+                                            "application/json"
+                                    },
+
+                                    body:
+                                        JSON.stringify(order)
+                                }
+                            );
+
+
+                        const data =
+                            await response.json();
+
+
+                        if (response.ok) {
+
+                            localStorage.removeItem(
+                                "cart"
+                            );
+
+
+                            window.location.href =
+                                "order-success.html";
+
+                        } else {
+
+                            alert(
+                                data.message ||
+                                "Unable to place order."
+                            );
+
+                        }
+
+
+                    } catch (error) {
+
+                        console.error(error);
+
+                        alert(
+                            "Unable to connect to server."
+                        );
+
+                    }
+
+                }
+            );
+
+
+        displayOrder();
+
+    </script>
+
+</body>
+
+</html>

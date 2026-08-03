@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Cart | BookNest</title>
+
+    <link
+        rel="stylesheet"
+        href="css/style.css"
+    >
+
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     NAVBAR
+========================= -->
+
+<header class="navbar">
+
+    <div class="logo">
+        📚 BookNest
+    </div>
+
+
+    <nav id="navbarLinks">
+
+        <a href="index.html">
+            Home
+        </a>
+
+        <a href="books.html">
+            Books
+        </a>
+
+        <a href="cart.html">
+            Cart 🛒
+        </a>
+
+        <a href="wishlist.html">
+            ❤️ Wishlist
+        </a>
+
+        <a href="login.html">
+            Login
+        </a>
+
+    </nav>
+
+</header>
+
+
+
+<!-- =========================
+     CART PAGE
+========================= -->
+
+<main class="cart-page">
+
+    <h1>
+        Shopping Cart 🛒
+    </h1>
+
+
+    <div id="cartContainer"></div>
+
+
+    <div class="cart-summary">
+
+        <h2>
+
+            Total:
+            ₹<span id="cartTotal">0</span>
+
+        </h2>
+
+
+        <button id="checkoutButton">
+
+            Proceed to Checkout
+
+        </button>
+
+    </div>
+
+</main>
+
+
+
+<script>
+
+
+// ==================================================
+// NAVBAR LOGIN SYSTEM
+// ==================================================
+
+const navbarLinks =
+    document.getElementById(
+        "navbarLinks"
+    );
+
+
+const loggedInUser =
+    JSON.parse(
+        localStorage.getItem(
+            "loggedInUser"
+        )
+    );
+
+
+if (loggedInUser) {
+
+    navbarLinks.innerHTML = `
+
+        <a href="index.html">
+            Home
+        </a>
+
+        <a href="books.html">
+            Books
+        </a>
+
+        <a href="cart.html">
+            Cart 🛒
+        </a>
+
+        <a href="wishlist.html">
+            ❤️ Wishlist
+        </a>
+
+        <a href="orders.html">
+            📦 My Orders
+        </a>
+
+        <span class="user-name">
+            👤 ${loggedInUser.name}
+        </span>
+
+        <button
+            onclick="logout()"
+            class="logout-button"
+        >
+            🚪 Logout
+        </button>
+
+    `;
+
+}
+
+
+// ==================================================
+// LOGOUT
+// ==================================================
+
+function logout() {
+
+    localStorage.removeItem(
+        "loggedInUser"
+    );
+
+
+    alert(
+        "You have been logged out!"
+    );
+
+
+    window.location.href =
+        "index.html";
+
+}
+
+
+
+// ==================================================
+// CART
+// ==================================================
+
+let cart =
+    JSON.parse(
+        localStorage.getItem(
+            "cart"
+        )
+    ) || [];
+
+
+
+// ==================================================
+// PREPARE CART
+// ==================================================
+
+function prepareCart() {
+
+    const grouped = {};
+
+
+    cart.forEach(
+        book => {
+
+            if (
+                grouped[book.id]
+            ) {
+
+                grouped[
+                    book.id
+                ].quantity++;
+
+            } else {
+
+                grouped[
+                    book.id
+                ] = {
+
+                    ...book,
+
+                    quantity: 1
+
+                };
+
+            }
+
+        }
+    );
+
+
+    cart =
+        Object.values(
+            grouped
+        );
+
+
+    saveCart();
+
+}
+
+
+
+// ==================================================
+// SAVE CART
+// ==================================================
+
+function saveCart() {
+
+    localStorage.setItem(
+        "cart",
+        JSON.stringify(
+            cart
+        )
+    );
+
+}
+
+
+
+// ==================================================
+// DISPLAY CART
+// ==================================================
+
+function displayCart() {
+
+    const container =
+        document.getElementById(
+            "cartContainer"
+        );
+
+
+    const totalElement =
+        document.getElementById(
+            "cartTotal"
+        );
+
+
+    container.innerHTML =
+        "";
+
+
+    let total = 0;
+
+
+
+    // EMPTY CART
+
+    if (
+        cart.length === 0
+    ) {
+
+        container.innerHTML = `
+
+            <div class="empty-cart">
+
+                <h2>
+                    Your cart is empty 📚
+                </h2>
+
+                <p>
+                    Add some books to your cart!
+                </p>
+
+                <a href="books.html">
+                    Browse Books
+                </a>
+
+            </div>
+
+        `;
+
+
+        totalElement.textContent =
+            "0";
+
+
+        return;
+
+    }
+
+
+
+    // DISPLAY EACH BOOK
+
+    cart.forEach(
+        (book, index) => {
+
+            const subtotal =
+                Number(book.price) *
+                Number(book.quantity);
+
+
+            total +=
+                subtotal;
+
+
+            const item =
+                document.createElement(
+                    "div"
+                );
+
+
+            item.className =
+                "cart-item";
+
+
+
+            item.innerHTML = `
+
+                <!-- BOOK IMAGE -->
+
+                <div class="cart-book-image">
+
+                    ${
+                        book.image
+
+                        ? `
+
+                            <img
+                                src="images/${book.image}"
+                                alt="${book.title}"
+                            >
+
+                          `
+
+                        : `
+
+                            <div class="cart-no-image">
+                                📖
+                            </div>
+
+                          `
+                    }
+
+                </div>
+
+
+
+                <!-- BOOK INFORMATION -->
+
+                <div class="cart-book-info">
+
+                    <h2>
+                        ${book.title}
+                    </h2>
+
+                    <p>
+                        Author:
+                        ${book.author}
+                    </p>
+
+                    <p>
+                        ₹${book.price}
+                        each
+                    </p>
+
+                </div>
+
+
+
+                <!-- QUANTITY -->
+
+                <div class="quantity-control">
+
+                    <button
+                        onclick="
+                            decreaseQuantity(
+                                ${index}
+                            )
+                        "
+                    >
+                        −
+                    </button>
+
+
+                    <span>
+                        ${book.quantity}
+                    </span>
+
+
+                    <button
+                        onclick="
+                            increaseQuantity(
+                                ${index}
+                            )
+                        "
+                    >
+                        +
+                    </button>
+
+                </div>
+
+
+
+                <!-- PRICE -->
+
+                <div class="cart-price">
+
+                    <strong>
+                        ₹${subtotal}
+                    </strong>
+
+
+                    <button
+                        onclick="
+                            removeFromCart(
+                                ${index}
+                            )
+                        "
+                    >
+                        Remove
+                    </button>
+
+                </div>
+
+            `;
+
+
+            container.appendChild(
+                item
+            );
+
+        }
+    );
+
+
+    totalElement.textContent =
+        total;
+
+}
+
+
+
+// ==================================================
+// INCREASE QUANTITY
+// ==================================================
+
+function increaseQuantity(
+    index
+) {
+
+    cart[index].quantity++;
+
+
+    saveCart();
+
+
+    displayCart();
+
+}
+
+
+
+// ==================================================
+// DECREASE QUANTITY
+// ==================================================
+
+function decreaseQuantity(
+    index
+) {
+
+    if (
+        cart[index].quantity > 1
+    ) {
+
+        cart[index].quantity--;
+
+    } else {
+
+        cart.splice(
+            index,
+            1
+        );
+
+    }
+
+
+    saveCart();
+
+
+    displayCart();
+
+}
+
+
+
+// ==================================================
+// REMOVE BOOK
+// ==================================================
+
+function removeFromCart(
+    index
+) {
+
+    cart.splice(
+        index,
+        1
+    );
+
+
+    saveCart();
+
+
+    displayCart();
+
+}
+
+
+
+// ==================================================
+// CHECKOUT
+// ==================================================
+
+document
+    .getElementById(
+        "checkoutButton"
+    )
+    .addEventListener(
+        "click",
+        function () {
+
+
+            if (
+                cart.length === 0
+            ) {
+
+                alert(
+                    "Your cart is empty!"
+                );
+
+                return;
+
+            }
+
+
+            const user =
+                JSON.parse(
+                    localStorage.getItem(
+                        "loggedInUser"
+                    )
+                );
+
+
+            if (!user) {
+
+                alert(
+                    "Please login before proceeding to checkout."
+                );
+
+
+                window.location.href =
+                    "login.html";
+
+
+                return;
+
+            }
+
+
+            window.location.href =
+                "checkout.html";
+
+        }
+    );
+
+
+
+// ==================================================
+// START
+// ==================================================
+
+prepareCart();
+
+displayCart();
+
+
+</script>
+
+
+</body>
+
+</html>

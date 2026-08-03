@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>BookNest | Online Book Store</title>
+
+    <link
+        rel="stylesheet"
+        href="css/style.css"
+    >
+
+</head>
+
+
+<body>
+
+
+    <!-- =========================
+         NAVIGATION BAR
+    ========================== -->
+
+    <header class="navbar">
+
+        <div class="logo">
+            📚 BookNest
+        </div>
+
+
+       <nav id="navbarLinks">
+
+    <a href="index.html">
+        Home
+    </a>
+
+    <a href="books.html">
+        Books
+    </a>
+
+    <a href="cart.html">
+        Cart 🛒
+    </a>
+
+    <a href="wishlist.html">
+        ❤️ Wishlist
+    </a>
+
+    <a href="login.html">
+        Login
+    </a>
+
+</nav>
+
+    </header>
+
+
+
+    <!-- =========================
+         HERO SECTION
+    ========================== -->
+
+    <section class="hero">
+
+        <div class="hero-content">
+
+            <h1>
+                Find Your Next Great Read
+            </h1>
+
+
+            <p>
+                Discover amazing books, explore new ideas,
+                and build your personal library.
+            </p>
+
+
+            <a
+                href="books.html"
+                class="hero-button"
+            >
+                Explore Books
+            </a>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =========================
+         FEATURED BOOKS
+    ========================== -->
+
+    <section class="featured">
+
+        <h2>
+            Featured Books
+        </h2>
+
+
+        <p class="section-subtitle">
+            Discover some of our popular books
+        </p>
+
+
+        <div
+            id="book-container"
+            class="book-container"
+        >
+
+            <p>
+                Loading featured books...
+            </p>
+
+        </div>
+
+    </section>
+
+
+
+    <!-- =========================
+         FOOTER
+    ========================== -->
+
+    <footer>
+
+        <p>
+            © 2026 BookNest. All Rights Reserved.
+        </p>
+
+    </footer>
+
+
+
+    <!-- Existing JavaScript -->
+
+    <script src="js/script.js"></script>
+
+
+
+    <script>
+
+    // =========================
+    // NAVBAR LOGIN SYSTEM
+    // =========================
+
+    const navbarLinks =
+        document.getElementById(
+            "navbarLinks"
+        );
+
+
+    const loggedInUser =
+        JSON.parse(
+            localStorage.getItem(
+                "loggedInUser"
+            )
+        );
+
+
+    // =========================
+    // USER IS LOGGED IN
+    // =========================
+
+    if (loggedInUser) {
+
+        navbarLinks.innerHTML = `
+
+            <a href="index.html">
+                Home
+            </a>
+
+            <a href="books.html">
+                Books
+            </a>
+
+            <a href="cart.html">
+                Cart 🛒
+            </a>
+
+            <a href="wishlist.html">
+                ❤️ Wishlist
+            </a>
+
+            <a href="orders.html">
+                📦 My Orders
+            </a>
+
+            <span class="user-name">
+                👤 ${loggedInUser.name}
+            </span>
+
+            <button
+                onclick="logout()"
+                class="logout-button"
+            >
+                🚪 Logout
+            </button>
+
+        `;
+
+    }
+
+
+    // =========================
+    // LOGOUT
+    // =========================
+
+    function logout() {
+
+        localStorage.removeItem(
+            "loggedInUser"
+        );
+
+
+        alert(
+            "You have been logged out!"
+        );
+
+
+        window.location.href =
+            "index.html";
+
+    }
+
+</script>
+
+
+</body>
+
+</html>

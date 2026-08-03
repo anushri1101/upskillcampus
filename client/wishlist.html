@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Wishlist | BookNest</title>
+
+    <link
+        rel="stylesheet"
+        href="css/style.css"
+    >
+
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     NAVBAR
+========================= -->
+
+<header class="navbar">
+
+    <div class="logo">
+        📚 BookNest
+    </div>
+
+
+    <nav id="navbarLinks">
+
+        <a href="index.html">
+            Home
+        </a>
+
+        <a href="books.html">
+            Books
+        </a>
+
+        <a href="cart.html">
+            Cart 🛒
+        </a>
+
+        <a href="wishlist.html">
+            ❤️ Wishlist
+        </a>
+
+        <a href="login.html">
+            Login
+        </a>
+
+    </nav>
+
+</header>
+
+
+
+<!-- =========================
+     WISHLIST
+========================= -->
+
+<main class="wishlist-page">
+
+    <h1>
+        ❤️ My Wishlist
+    </h1>
+
+
+    <p class="wishlist-subtitle">
+        Books you've saved for later.
+    </p>
+
+
+    <div
+        id="wishlistContainer"
+        class="wishlist-grid"
+    >
+
+    </div>
+
+</main>
+
+
+
+<script>
+
+
+// ==================================================
+// NAVBAR LOGIN SYSTEM
+// ==================================================
+
+const navbarLinks =
+    document.getElementById(
+        "navbarLinks"
+    );
+
+
+const loggedInUser =
+    JSON.parse(
+        localStorage.getItem(
+            "loggedInUser"
+        )
+    );
+
+
+if (loggedInUser) {
+
+    navbarLinks.innerHTML = `
+
+        <a href="index.html">
+            Home
+        </a>
+
+        <a href="books.html">
+            Books
+        </a>
+
+        <a href="cart.html">
+            Cart 🛒
+        </a>
+
+        <a href="wishlist.html">
+            ❤️ Wishlist
+        </a>
+
+        <a href="orders.html">
+            📦 My Orders
+        </a>
+
+        <span class="user-name">
+            👤 ${loggedInUser.name}
+        </span>
+
+        <button
+            onclick="logout()"
+            class="logout-button"
+        >
+            🚪 Logout
+        </button>
+
+    `;
+
+}
+
+
+
+// ==================================================
+// LOGOUT
+// ==================================================
+
+function logout() {
+
+    localStorage.removeItem(
+        "loggedInUser"
+    );
+
+
+    alert(
+        "You have been logged out!"
+    );
+
+
+    window.location.href =
+        "index.html";
+
+}
+
+
+
+// ==================================================
+// LOAD WISHLIST
+// ==================================================
+
+function loadWishlist() {
+
+    const container =
+        document.getElementById(
+            "wishlistContainer"
+        );
+
+
+    const wishlist =
+        JSON.parse(
+            localStorage.getItem(
+                "wishlist"
+            )
+        ) || [];
+
+
+    container.innerHTML =
+        "";
+
+
+
+    // EMPTY WISHLIST
+
+    if (
+        wishlist.length === 0
+    ) {
+
+        container.innerHTML = `
+
+            <div class="empty-wishlist">
+
+                <h2>
+                    ❤️ Your wishlist is empty
+                </h2>
+
+                <p>
+                    Save books here that
+                    you want to read later.
+                </p>
+
+                <a href="books.html">
+
+                    Browse Books
+
+                </a>
+
+            </div>
+
+        `;
+
+        return;
+
+    }
+
+
+
+    // DISPLAY WISHLIST
+
+    wishlist.forEach(
+        (book, index) => {
+
+            const card =
+                document.createElement(
+                    "div"
+                );
+
+
+            card.className =
+                "wishlist-card";
+
+
+            card.innerHTML = `
+
+                <!-- BOOK IMAGE -->
+
+                <div
+                    class="wishlist-image"
+                >
+
+                    <img
+                        src="images/${book.image}"
+                        alt="${book.title}"
+                    >
+
+                </div>
+
+
+
+                <!-- BOOK INFO -->
+
+                <h2>
+                    ${book.title}
+                </h2>
+
+
+                <p>
+
+                    <strong>
+                        Author:
+                    </strong>
+
+                    ${book.author}
+
+                </p>
+
+
+                <p>
+
+                    <strong>
+                        Category:
+                    </strong>
+
+                    ${book.category}
+
+                </p>
+
+
+                <h3>
+
+                    ₹${book.price}
+
+                </h3>
+
+
+
+                <!-- ADD TO CART -->
+
+                <button
+                    class="wishlist-cart-button"
+                    onclick="
+                        addToCart(
+                            ${index}
+                        )
+                    "
+                >
+
+                    🛒 Add to Cart
+
+                </button>
+
+
+
+                <!-- VIEW DETAILS -->
+
+                <a
+                    href="book-details.html?id=${book.id}"
+                    class="view-details-button"
+                >
+
+                    📖 View Details
+
+                </a>
+
+
+
+                <!-- REMOVE -->
+
+                <button
+                    class="wishlist-remove-button"
+                    onclick="
+                        removeFromWishlist(
+                            ${index}
+                        )
+                    "
+                >
+
+                    ❌ Remove
+
+                </button>
+
+            `;
+
+
+            container.appendChild(
+                card
+            );
+
+        }
+    );
+
+}
+
+
+
+// ==================================================
+// ADD TO CART
+// ==================================================
+
+function addToCart(
+    index
+) {
+
+    const wishlist =
+        JSON.parse(
+            localStorage.getItem(
+                "wishlist"
+            )
+        ) || [];
+
+
+    const book =
+        wishlist[index];
+
+
+    if (!book) {
+
+        return;
+
+    }
+
+
+    let cart =
+        JSON.parse(
+            localStorage.getItem(
+                "cart"
+            )
+        ) || [];
+
+
+    cart.push(
+        book
+    );
+
+
+    localStorage.setItem(
+        "cart",
+        JSON.stringify(
+            cart
+        )
+    );
+
+
+    alert(
+        `"${book.title}" added to cart! 🛒`
+    );
+
+}
+
+
+
+// ==================================================
+// REMOVE FROM WISHLIST
+// ==================================================
+
+function removeFromWishlist(
+    index
+) {
+
+    let wishlist =
+        JSON.parse(
+            localStorage.getItem(
+                "wishlist"
+            )
+        ) || [];
+
+
+    const book =
+        wishlist[index];
+
+
+    wishlist.splice(
+        index,
+        1
+    );
+
+
+    localStorage.setItem(
+        "wishlist",
+        JSON.stringify(
+            wishlist
+        )
+    );
+
+
+    if (book) {
+
+        alert(
+            `"${book.title}" removed from wishlist.`
+        );
+
+    }
+
+
+    loadWishlist();
+
+}
+
+
+
+// ==================================================
+// START
+// ==================================================
+
+loadWishlist();
+
+
+</script>
+
+
+</body>
+
+</html>
